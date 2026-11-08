@@ -7,7 +7,7 @@ export const Donations: CollectionConfig = {
   admin: {
     group: 'Giving',
     useAsTitle: 'donorName',
-    defaultColumns: ['donorName', 'amount', 'branch', 'fund', 'frequency', 'status', 'createdAt'],
+    defaultColumns: ['donorName', 'amountDisplay', 'branch', 'fund', 'frequency', 'status', 'createdAt'],
     description:
       'Records of online gifts made through Stripe. Created automatically when someone starts giving on /give/donate, and marked Completed by the Stripe webhook once payment succeeds.',
   },
@@ -28,9 +28,21 @@ export const Donations: CollectionConfig = {
     { name: 'donorEmail', type: 'text', required: true },
     {
       name: 'amount',
+      label: 'Amount in pence',
       type: 'number',
       required: true,
-      admin: { description: 'In pence (e.g. 2500 = £25.00), matching Stripe\'s own convention.' },
+      admin: { description: 'In pence (e.g. 2500 = £25.00), matching Stripe\'s own convention. The Amount (£) beside it shows the same gift in pounds.' },
+    },
+    {
+      // Worked out each time it is read, so it is never saved and can never disagree with the amount in pence.
+      name: 'amountDisplay',
+      label: 'Amount (£)',
+      type: 'text',
+      virtual: true,
+      admin: { readOnly: true },
+      hooks: {
+        afterRead: [({ siblingData }) => (typeof siblingData?.amount === 'number' ? `£${(siblingData.amount / 100).toFixed(2)}` : '')],
+      },
     },
     { name: 'branch', type: 'text', required: true },
     { name: 'fund', type: 'text', required: true },

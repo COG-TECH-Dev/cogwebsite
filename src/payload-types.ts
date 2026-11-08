@@ -1117,9 +1117,10 @@ export interface Donation {
   donorName: string;
   donorEmail: string;
   /**
-   * In pence (e.g. 2500 = £25.00), matching Stripe's own convention.
+   * In pence (e.g. 2500 = £25.00), matching Stripe's own convention. The Amount (£) beside it shows the same gift in pounds.
    */
   amount: number;
+  amountDisplay?: string | null;
   branch: string;
   fund: string;
   frequency: 'one-time' | 'weekly' | 'monthly';
@@ -1928,6 +1929,7 @@ export interface DonationsSelect<T extends boolean = true> {
   donorName?: T;
   donorEmail?: T;
   amount?: T;
+  amountDisplay?: T;
   branch?: T;
   fund?: T;
   frequency?: T;
