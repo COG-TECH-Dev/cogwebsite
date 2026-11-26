@@ -20,8 +20,11 @@ export function Glows() {
 }
 
 export function BrandPanel({ children, className = '' }: { children?: ReactNode; className?: string }) {
+  // With both on one element `relative` wins over `absolute`, and a panel meant to fill its box shrinks to a strip. So
+  // `relative` is added only when the caller has not positioned the panel itself.
+  const position = /(^|\s)(absolute|fixed)(\s|$)/.test(className) ? '' : 'relative'
   return (
-    <div className={`relative isolate overflow-hidden bg-linear-to-br from-brand-900 via-brand-700 to-brand-500 ${className}`}>
+    <div className={`${position} isolate overflow-hidden bg-linear-to-br from-brand-900 via-brand-700 to-brand-500 ${className}`}>
       <Glows />
       {children}
     </div>
