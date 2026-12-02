@@ -27,6 +27,7 @@ import { SafeguardingConcerns } from './collections/SafeguardingConcerns'
 import { Donations } from './collections/Donations'
 import { PrayerRequests } from './collections/PrayerRequests'
 import { FormSubmissions } from './collections/FormSubmissions'
+import { Announcement } from './globals/Announcement'
 import { Giving } from './globals/Giving'
 import { Settings } from './globals/Settings'
 import { migrations } from './migrations'
@@ -83,7 +84,7 @@ export default buildConfig({
     PrayerRequests,
     FormSubmissions,
   ],
-  globals: [Settings, Giving],
+  globals: [Settings, Giving, Announcement],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   // Without RESEND_API_KEY set, Payload falls back to logging emails to the

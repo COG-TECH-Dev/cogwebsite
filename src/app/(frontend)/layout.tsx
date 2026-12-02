@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import { Fraunces, Inter } from 'next/font/google'
 import React from 'react'
 
+import { dayKey } from '@/lib/eventCalendar'
 import { getPayloadClient } from '@/lib/payload'
 import { getSiteUrl } from '@/lib/siteUrl'
 import { Analytics } from '@/components/site/Analytics'
+import { AnnouncementBanner } from '@/components/site/AnnouncementBanner'
 import { CookieConsentBanner } from '@/components/site/CookieConsentBanner'
 import { Footer } from '@/components/site/Footer'
 import { Nav } from '@/components/site/Nav'
@@ -41,10 +43,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await payload.findGlobal({ slug: 'settings' }).catch(() => null)
   const churchName = settings?.siteName || 'City of God Christian Centre'
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+  const announcement = await payload.findGlobal({ slug: 'announcement', depth: 0 }).catch(() => null)
+  const notice = announcement?.show ? announcement.message?.trim() : undefined
 
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
+        {announcement && notice && (
+          <AnnouncementBanner
+            message={notice}
+            linkUrl={announcement.linkUrl?.trim() || undefined}
+            linkLabel={announcement.linkLabel?.trim() || undefined}
+            from={announcement.startDate ? dayKey(announcement.startDate) : undefined}
+            until={announcement.endDate ? dayKey(announcement.endDate) : undefined}
+            today={dayKey(new Date())}
+          />
+        )}
         <Nav churchName={churchName} />
         <main className="flex-1">{children}</main>
         <Footer settings={settings} churchName={churchName} />

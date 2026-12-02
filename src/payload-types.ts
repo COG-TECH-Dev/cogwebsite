@@ -126,10 +126,12 @@ export interface Config {
   globals: {
     settings: Setting;
     giving: Giving;
+    announcement: Announcement;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
     giving: GivingSelect<false> | GivingSelect<true>;
+    announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2311,6 +2313,35 @@ export interface Giving {
   createdAt?: string | null;
 }
 /**
+ * A short notice across the top of every page of the website. Tick "Show the banner", write the message and save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcement".
+ */
+export interface Announcement {
+  id: number;
+  show?: boolean | null;
+  /**
+   * One short sentence, for example: Throughout December we have one Sunday service only, at 10am.
+   */
+  message?: string | null;
+  /**
+   * Where the link goes: a page on this site such as /programmes, or a full address starting https://
+   */
+  linkUrl?: string | null;
+  /**
+   * For example: See December events. If empty, the link says "Find out more".
+   */
+  linkLabel?: string | null;
+  startDate?: string | null;
+  /**
+   * The banner disappears by itself after this day. Leave empty to keep it until you untick it.
+   */
+  endDate?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
@@ -2469,6 +2500,21 @@ export interface GivingSelect<T extends boolean = true> {
         label?: T;
       };
   charityNumber?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcement_select".
+ */
+export interface AnnouncementSelect<T extends boolean = true> {
+  show?: T;
+  message?: T;
+  linkUrl?: T;
+  linkLabel?: T;
+  startDate?: T;
+  endDate?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
