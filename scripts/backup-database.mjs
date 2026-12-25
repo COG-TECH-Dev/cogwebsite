@@ -19,8 +19,13 @@ const fail = (message) => {
   process.exit(1)
 }
 
-const uri = (process.env.DATABASE_URI ?? '').trim()
+let uri = (process.env.DATABASE_URI ?? '').trim()
 if (!uri) fail('DATABASE_URI is not set.')
+
+// Checked first, so a closed Docker Desktop is said plainly and nothing else is attempted.
+if (spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 30000 }).status !== 0) {
+  fail('Docker Desktop is not running. Start it, wait until it says it is running, then run this again.')
+}
 
 let url
 try {
@@ -30,8 +35,16 @@ try {
 }
 console.log('Database host:', url.hostname)
 
+// Neon's copying tool needs the direct address, not the shared ("pooler") one the website uses.
+if (url.hostname.endsWith('.neon.tech') && url.hostname.includes('-pooler.')) {
+  const direct = url.hostname.replace('-pooler.', '.')
+  uri = uri.replace(url.hostname, direct)
+  url = new URL(uri)
+  console.log('Using the direct address for the copy:', url.hostname)
+}
+
 // The copy must be made by the same version of Postgres as the database, or a newer one.
-const client = new pg.Client({ connectionString: uri, connectionTimeoutMillis: 20000 })
+const client = new pg.Client({ connectionString: uri.replace(/sslmode=(prefer|require|verify-ca)/, 'sslmode=verify-full'), connectionTimeoutMillis: 20000 })
 let major
 try {
   await client.connect()

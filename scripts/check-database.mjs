@@ -19,7 +19,7 @@ try {
 }
 console.log('Database host:', host)
 
-const client = new pg.Client({ connectionString: uri, connectionTimeoutMillis: 20000 })
+const client = new pg.Client({ connectionString: uri.replace(/sslmode=(prefer|require|verify-ca)/, 'sslmode=verify-full'), connectionTimeoutMillis: 20000 })
 const started = Date.now()
 try {
   await client.connect()
